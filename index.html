@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مواقيت الصلاة - مدينة سلوق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a472a;
+            --secondary-color: #c9a227;
+            --accent-color: #e67e22;
+            --bg-overlay: rgba(0, 0, 0, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.97);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #000;
+            /* استخدام رابط الصورة المرفوع والمباشر لضمان الظهور */
+            background-image: url('https://private-us-east-1.manuscdn.com/user_upload_by_module/session_file/310519663099669248/xSxONjwIlxMOQLGq.jpeg?Expires=1803018028&Signature=ZK-GQdcO8dEXL~9KaWcZS6uqEoBrKw3VUAp7vbXC7C6Nqtb6sfyC8XQ2CDRRzNi4Wd2HRCn4joa5wr4kw7C4fx5L9QUIjJVaXGU7uktjL1i-jbB9~rdyFRhScrGTruYx~8bzNrQfhIwi~hLVqhrvUwKogPZKlraZFOWqMCJsZqphm5cfsfJ1ofuSqg4GAKK08RjhQuCgfjXbxzsvDykqBZHz-QI845r-qbg1--mqwPCVGcpXSwqBQbdxivqWXOUYiAYL7cxCP06mEohc1y6o83jY1pHoq0lpC0BKBfV6rlz7QuKkypVMl6QHci6jVUIZ4KCrR0oQWonmFydQ6DXkmg__&Key-Pair-Id=K2HSFNDJXOU9YS');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-overlay);
+            z-index: -1;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 900px;
+            margin: 20px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+            text-align: center;
+            border-top: 12px solid var(--secondary-color);
+            backdrop-filter: blur(12px);
+        }
+
+        .header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 3.2rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .live-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 220px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .info-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 2.4rem;
+            font-weight: bold;
+            font-family: 'monospace';
+            letter-spacing: 2px;
+        }
+
+        .next-prayer-box {
+            background: var(--secondary-color);
+            color: #1a472a;
+        }
+
+        .date-display {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--primary-color);
+            background: rgba(201, 162, 39, 0.18);
+            padding: 18px;
+            border-radius: 15px;
+            border: 1px solid rgba(26, 71, 42, 0.1);
+        }
+
+        .selector-container {
+            margin: 15px 0;
+        }
+
+        select {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            border: 2px solid var(--primary-color);
+            font-family: 'Tajawal', sans-serif;
+            cursor: pointer;
+            outline: none;
+            background: white;
+            font-weight: bold;
+        }
+
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .prayer-card {
+            background: white;
+            padding: 22px 10px;
+            border-radius: 18px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prayer-card.active {
+            border: 4px solid var(--accent-color);
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(230, 126, 34, 0.35);
+            background: #fffdf2;
+        }
+
+        .prayer-card.active::after {
+            content: "الآن";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-color);
+            color: white;
+            padding: 4px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-bottom-left-radius: 15px;
+        }
+
+        .prayer-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .prayer-time {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .footer {
+            margin-top: 45px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        .creator {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+        }
+
+        .dua {
+            font-family: 'Amiri', serif;
+            font-size: 1.6rem;
+            color: #222;
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.4rem; }
+            .info-value { font-size: 1.8rem; }
+            .prayer-grid { grid-template-columns: 1fr 1fr; }
+            .info-box { min-width: 150px; padding: 12px; }
+            .date-display { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>مواقيت الصلاة - مدينة سلوق</h1>
+            <p style="color: #444; font-weight: 600;">ليبيا - مكتب أوقاف سلوق</p>
+        </div>
+
+        <div class="live-info">
+            <div class="info-box">
+                <div class="info-label">الوقت الحالي</div>
+                <div class="info-value" id="liveClock">00:00:00</div>
+            </div>
+            <div class="info-box next-prayer-box">
+                <div class="info-label" id="nextPrayerLabel">المتبقي للصلاة القادمة</div>
+                <div class="info-value" id="countdown">00:00:00</div>
+            </div>
+        </div>
+
+        <div class="date-display" id="fullDate">
+            <!-- سيتم تعبئته عبر JavaScript -->
+        </div>
+
+        <div class="selector-container">
+            <label for="daySelector" style="font-weight: bold;">عرض مواقيت يوم آخر: </label>
+            <select id="daySelector" onchange="updateUIBySelection()">
+                <!-- سيتم تعبئته عبر JavaScript -->
+            </select>
+        </div>
+
+        <div class="prayer-grid" id="prayerGrid">
+            <div class="prayer-card" id="card-0">
+                <div class="prayer-name">الفجر الأول</div>
+                <div class="prayer-time" id="fajr1">-</div>
+            </div>
+            <div class="prayer-card" id="card-1">
+                <div class="prayer-name">الفجر الثاني</div>
+                <div class="prayer-time" id="fajr2">-</div>
+            </div>
+            <div class="prayer-card" id="card-2">
+                <div class="prayer-name">الشروق</div>
+                <div class="prayer-time" id="shuruq">-</div>
+            </div>
+            <div class="prayer-card" id="card-3">
+                <div class="prayer-name">الظهر</div>
+                <div class="prayer-time" id="dhuhr">-</div>
+            </div>
+            <div class="prayer-card" id="card-4">
+                <div class="prayer-name">العصر</div>
+                <div class="prayer-time" id="asr">-</div>
+            </div>
+            <div class="prayer-card" id="card-5">
+                <div class="prayer-name">المغرب</div>
+                <div class="prayer-time" id="maghrib">-</div>
+            </div>
+            <div class="prayer-card" id="card-6">
+                <div class="prayer-name">العشاء</div>
+                <div class="prayer-time" id="isha">-</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="creator">إعداد: يحيى التيغي</div>
+            <div class="dua">اللهم تقبل منا ومنكم صالح الأعمال<br>نسألكم الدعاء لنا ولوالدينا وللمسلمين بظهر الغيب</div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات شهر فبراير 2026
+        const febData = {
+            1: ["06:05", "06:20", "07:30", "12:56", "15:51", "18:18", "19:39"],
+            2: ["06:05", "06:20", "07:30", "12:56", "15:52", "18:19", "19:40"],
+            3: ["06:04", "06:19", "07:29", "12:57", "15:53", "18:20", "19:41"],
+            4: ["06:04", "06:19", "07:28", "12:57", "15:54", "18:21", "19:42"],
+            5: ["06:03", "06:18", "07:28", "12:57", "15:54", "18:22", "19:42"],
+            6: ["06:02", "06:17", "07:27", "12:57", "15:55", "18:23", "19:43"],
+            7: ["06:02", "06:17", "07:26", "12:57", "15:56", "18:24", "19:44"],
+            8: ["06:01", "06:16", "07:25", "12:57", "15:57", "18:25", "19:45"],
+            9: ["06:00", "06:15", "07:25", "12:57", "15:57", "18:25", "19:46"],
+            10: ["06:00", "06:15", "07:24", "12:57", "15:58", "18:26", "19:46"],
+            11: ["05:59", "06:15", "07:23", "12:57", "15:59", "18:27", "19:47"],
+            12: ["05:58", "06:14", "07:22", "12:57", "15:59", "18:28", "19:48"],
+            13: ["05:57", "06:13", "07:21", "12:57", "16:00", "18:29", "19:49"],
+            14: ["05:57", "06:13", "07:20", "12:57", "16:00", "18:30", "19:49"],
+            15: ["05:56", "06:12", "07:19", "12:57", "16:01", "18:31", "19:50"],
+            16: ["05:55", "06:11", "07:18", "12:57", "16:02", "18:31", "19:51"],
+            17: ["05:54", "06:10", "07:17", "12:57", "16:02", "18:32", "19:52"],
+            18: ["05:53", "06:09", "07:17", "12:57", "16:03", "18:33", "19:52"],
+            19: ["05:52", "06:08", "07:16", "12:57", "16:03", "18:34", "19:53"],
+            20: ["05:51", "06:07", "07:14", "12:57", "16:04", "18:35", "19:54"],
+            21: ["05:50", "06:06", "07:13", "12:57", "16:04", "18:36", "19:55"],
+            22: ["05:50", "06:06", "07:12", "12:56", "16:05", "18:36", "19:55"],
+            23: ["05:49", "06:05", "07:11", "12:56", "16:05", "18:37", "19:56"],
+            24: ["05:48", "06:04", "07:10", "12:56", "16:06", "18:38", "19:57"],
+            25: ["05:46", "06:02", "07:09", "12:56", "16:06", "18:39", "19:57"],
+            26: ["05:45", "06:01", "07:08", "12:56", "16:07", "18:40", "19:58"],
+            27: ["05:44", "06:00", "07:07", "12:56", "16:07", "18:40", "19:59"],
+            28: ["05:43", "05:59", "07:06", "12:55", "16:08", "18:41", "20:00"]
+        };
+
+        // بيانات شهر مارس 2026
+        const marData = {
+            1: ["05:42", "05:58", "07:05", "12:55", "16:08", "18:42", "20:00"],
+            2: ["05:41", "05:57", "07:04", "12:55", "16:08", "18:43", "20:01"],
+            3: ["05:40", "05:56", "07:02", "12:55", "16:09", "18:43", "20:02"],
+            4: ["05:39", "05:55", "07:01", "12:55", "16:09", "18:44", "20:02"],
+            5: ["05:38", "05:54", "07:00", "12:54", "16:10", "18:45", "20:03"],
+            6: ["05:36", "05:52", "06:59", "12:54", "16:10", "18:45", "20:04"],
+            7: ["05:35", "05:51", "06:58", "12:54", "16:10", "18:46", "20:05"],
+            8: ["05:34", "05:50", "06:56", "12:54", "16:11", "18:47", "20:05"],
+            9: ["05:33", "05:49", "06:55", "12:53", "16:11", "18:48", "20:06"],
+            10: ["05:31", "05:47", "06:54", "12:53", "16:11", "18:48", "20:07"],
+            11: ["05:30", "05:47", "06:53", "12:53", "16:11", "18:49", "20:07"],
+            12: ["05:29", "05:46", "06:51", "12:53", "16:12", "18:50", "20:08"],
+            13: ["05:28", "05:45", "06:50", "12:52", "16:12", "18:50", "20:09"],
+            14: ["05:26", "05:43", "06:49", "12:52", "16:12", "18:51", "20:09"],
+            15: ["05:25", "05:42", "06:48", "12:52", "16:12", "18:52", "20:10"],
+            16: ["05:24", "05:41", "06:46", "12:51", "16:13", "18:52", "20:11"],
+            17: ["05:22", "05:39", "06:45", "12:51", "16:13", "18:53", "20:12"],
+            18: ["05:21", "05:38", "06:44", "12:51", "16:13", "18:54", "20:12"],
+            19: ["05:20", "05:37", "06:42", "12:50", "16:13", "18:54", "20:13"],
+            20: ["05:18", "05:35", "06:41", "12:50", "16:13", "18:55", "20:14"],
+            21: ["05:17", "05:34", "06:40", "12:50", "16:13", "18:56", "20:15"],
+            22: ["05:16", "05:33", "06:39", "12:49", "16:14", "18:56", "20:15"],
+            23: ["05:14", "05:31", "06:37", "12:49", "16:14", "18:57", "20:16"],
+            24: ["05:13", "05:30", "06:36", "12:49", "16:14", "18:58", "20:17"],
+            25: ["05:12", "05:29", "06:35", "12:49", "16:14", "18:58", "20:17"],
+            26: ["05:10", "05:27", "06:33", "12:48", "16:14", "18:59", "20:18"],
+            27: ["05:09", "05:26", "06:32", "12:48", "16:14", "19:00", "20:19"],
+            28: ["05:07", "05:24", "06:31", "12:48", "16:14", "19:00", "20:20"],
+            29: ["05:06", "05:23", "06:30", "12:47", "16:14", "19:01", "20:21"],
+            30: ["05:05", "05:22", "06:28", "12:47", "16:14", "19:02", "20:21"],
+            31: ["05:03", "05:20", "06:27", "12:47", "16:14", "19:02", "20:22"]
+        };
+
+        const prayerNames = ["الفجر الأول", "الفجر الثاني", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+        const hijriMonths = ["محرم", "صفر", "ربيع الأول", "ربيع الثاني", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+        const daysOfWeek = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+        function getHijriDate(date) {
+            const refDate = new Date(2026, 1, 19); 
+            const diffDays = Math.floor((date - refDate) / (1000 * 60 * 60 * 24));
+            let hDay = 1 + diffDays;
+            let hMonth = 8; // رمضان
+            let hYear = 1447;
+            if (hDay > 30) { hDay -= 30; hMonth++; }
+            if (hDay <= 0) { hDay += 30; hMonth--; }
+            return `${hDay} ${hijriMonths[hMonth]} ${hYear}هـ`;
+        }
+
+        function populateSelector() {
+            const selector = document.getElementById('daySelector');
+            for (let d = 1; d <= 28; d++) {
+                const option = document.createElement('option');
+                option.value = `2-${d}`;
+                option.text = `${d} فبراير 2026`;
+                selector.appendChild(option);
+            }
+            for (let d = 1; d <= 31; d++) {
+                const option = document.createElement('option');
+                option.value = `3-${d}`;
+                option.text = `${d} مارس 2026`;
+                selector.appendChild(option);
+            }
+            const today = new Date();
+            const currentMonth = today.getMonth() + 1;
+            const currentDay = today.getDate();
+            if ((currentMonth === 2 || currentMonth === 3) && today.getFullYear() === 2026) {
+                selector.value = `${currentMonth}-${currentDay}`;
+            } else {
+                selector.value = "2-19";
+            }
+        }
+
+        function updateUIBySelection() {
+            const val = document.getElementById('daySelector').value.split('-');
+            const month = parseInt(val[0]);
+            const day = parseInt(val[1]);
+            const date = new Date(2026, month - 1, day);
+            const dayName = daysOfWeek[date.getDay()];
+            const hijri = getHijriDate(date);
+            const miladi = `${day} ${month === 2 ? 'فبراير' : 'مارس'} 2026م`;
+            document.getElementById('fullDate').innerHTML = `اليوم ${dayName} - ${miladi} الموافق ${hijri}`;
+            const times = month === 2 ? febData[day] : marData[day];
+            const ids = ['fajr1', 'fajr2', 'shuruq', 'dhuhr', 'asr', 'maghrib', 'isha'];
+            times.forEach((time, index) => {
+                document.getElementById(ids[index]).innerText = time;
+            });
+        }
+
+        function updateLiveElements() {
+            const now = new Date();
+            document.getElementById('liveClock').innerText = now.toLocaleTimeString('ar-LY', { hour12: false });
+
+            const currentMonth = now.getMonth() + 1;
+            const currentDay = now.getDate();
+            
+            if ((currentMonth === 2 || currentMonth === 3) && now.getFullYear() === 2026) {
+                const times = currentMonth === 2 ? febData[currentDay] : marData[currentDay];
+                let nextPrayerTime = null;
+                let nextPrayerName = "";
+                let activeIndex = -1;
+
+                const prayerDates = times.map(t => {
+                    const [h, m] = t.split(':');
+                    const d = new Date(now);
+                    d.setHours(parseInt(h), parseInt(m), 0);
+                    return d;
+                });
+
+                for (let i = 0; i < prayerDates.length; i++) {
+                    if (now < prayerDates[i]) {
+                        nextPrayerTime = prayerDates[i];
+                        nextPrayerName = prayerNames[i];
+                        break;
+                    }
+                    activeIndex = i;
+                }
+
+                if (!nextPrayerTime) {
+                    nextPrayerName = "فجر الغد";
+                    const tomorrow = new Date(now);
+                    tomorrow.setDate(now.getDate() + 1);
+                    const tMonth = tomorrow.getMonth() + 1;
+                    const tDay = tomorrow.getDate();
+                    const tTimes = tMonth === 2 ? febData[tDay] : marData[tDay];
+                    if (tTimes) {
+                        const [h, m] = tTimes[0].split(':');
+                        nextPrayerTime = new Date(tomorrow);
+                        nextPrayerTime.setHours(parseInt(h), parseInt(m), 0);
+                    }
+                }
+
+                if (nextPrayerTime) {
+                    const diff = nextPrayerTime - now;
+                    const hours = Math.floor(diff / 3600000);
+                    const minutes = Math.floor((diff % 3600000) / 60000);
+                    const seconds = Math.floor((diff % 60000) / 1000);
+                    document.getElementById('countdown').innerText = 
+                        `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    document.getElementById('nextPrayerLabel').innerText = `المتبقي لأذان ${nextPrayerName}`;
+                }
+
+                document.querySelectorAll('.prayer-card').forEach(c => c.classList.remove('active'));
+                if (activeIndex !== -1) {
+                    document.getElementById(`card-${activeIndex}`).classList.add('active');
+                }
+            }
+        }
+
+        populateSelector();
+        updateUIBySelection();
+        setInterval(updateLiveElements, 1000);
+        updateLiveElements();
+    </script>
+</body>
+</html>
